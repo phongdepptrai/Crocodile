@@ -2,18 +2,7 @@
 
 ## Version control with Git
 
-Use Git for all version-control operations.
-
-When explicitly asked to push changes, use the repository workflow helper with
-a semantic/conventional commit message:
-
-```bash
-~/dotfiles/git-pr '<commit message>'
-```
-
-For example, use messages such as `fix: handle interrupted transfers` or
-`feat: add configurable relay timeouts`. Do not run `git push` directly; the
-helper owns the commit, push, and pull-request workflow.
+Use Git for all version-control operations with semantic/conventional commit messages (for example, `fix: handle interrupted transfers` or `feat: add configurable relay timeouts`).
 
 GitHub Actions and release operations continue to use the GitHub CLI (`gh`) as
 documented below.

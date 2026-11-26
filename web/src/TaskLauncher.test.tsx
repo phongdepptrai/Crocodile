@@ -33,6 +33,7 @@ describe("task launcher", () => {
     ["Send live", "send", "#send-panel"],
     ["Store files", "store", "#store"],
     ["Receive files", "receive", "#receive"],
+    ["Live video", "live", "#live"],
     ["Join SSH", "ssh", "#ssh"],
   ])("opens %s directly and returns to all tasks", (label, task, hash) => {
     render(<Harness />);
@@ -90,6 +91,7 @@ describe("task launcher", () => {
     expect(taskFromHash("#send-panel")).toBe("send");
     expect(taskFromHash("#send")).toBe("send");
     expect(taskFromHash("#receive")).toBe("receive");
+    expect(taskFromHash("#live?code=alpha-bravo-charlie")).toBe("live");
     expect(taskFromHash("#ssh?code=invitation")).toBe("ssh");
     expect(taskFromHash("#cli-download")).toBe("home");
   });

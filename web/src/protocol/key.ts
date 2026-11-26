@@ -11,7 +11,7 @@ export function frame(...fields: Uint8Array[]) {
 }
 const version = Uint8Array.of(2, 0, 0, 0, 0, 0, 0, 0);
 export function identities(purpose: string, room: string) {
-  if (!["peer-transfer", "local-ip-probe", "peer-ssh"].includes(purpose))
+  if (!["peer-transfer", "local-ip-probe", "peer-ssh", "peer-live"].includes(purpose))
     throw new Error("Unsupported PAKE purpose");
   if (!room) throw new Error("PAKE room is required");
   const fields = [

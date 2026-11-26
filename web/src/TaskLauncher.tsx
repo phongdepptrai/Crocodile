@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Download, Link, SquareTerminal, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Link, Radio, SquareTerminal, Upload } from "lucide-react";
 
-export type Task = "home" | "send" | "store" | "receive" | "ssh";
+export type Task = "home" | "send" | "store" | "receive" | "ssh" | "live";
 
 const taskLabels: Record<Exclude<Task, "home">, string> = {
   send: "Send live",
   store: "Store files",
   receive: "Receive files",
   ssh: "Join SSH",
+  live: "Live video",
 };
 
 export function taskFromHash(hash = window.location.hash): Task {
@@ -21,13 +22,16 @@ export function taskFromHash(hash = window.location.hash): Task {
       return "receive";
     case "#ssh":
       return "ssh";
+    case "#live":
+      return "live";
     default:
       return "home";
   }
 }
 
 export function sshInvitationFromHash(hash = window.location.hash) {
-  if (taskFromHash(hash) !== "ssh") return "";
+  const parsedTask = taskFromHash(hash);
+  if (parsedTask !== "ssh" && parsedTask !== "live") return "";
   const queryAt = hash.indexOf("?");
   return queryAt < 0 ? "" : new URLSearchParams(hash.slice(queryAt + 1)).get("code")?.trim() ?? "";
 }
@@ -57,8 +61,9 @@ export function useTaskNavigation({
 
   useEffect(() => {
     function scrubInvitation() {
-      if (sshInvitationFromHash()) {
-        window.history.replaceState(window.history.state, "", taskURL("ssh"));
+      const parsed = taskFromHash();
+      if ((parsed === "ssh" || parsed === "live") && sshInvitationFromHash()) {
+        window.history.replaceState(window.history.state, "", taskURL(parsed));
       }
     }
     function syncTask() {
@@ -102,6 +107,7 @@ export function TaskLauncher({
     { task: "send", icon: Upload, description: "Send to someone who is online now." },
     ...(storeEnabled ? [{ task: "store" as const, icon: Link, description: "Share an encrypted link. Download later." }] : []),
     { task: "receive", icon: Download, description: "Open a croc code or encrypted link." },
+    { task: "live", icon: Radio, description: "Broadcast or watch 1-to-N encrypted live video." },
     { task: "ssh", icon: SquareTerminal, description: "Join a shared terminal with an invitation." },
   ] as const;
   return (

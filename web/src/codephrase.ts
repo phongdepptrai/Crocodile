@@ -1,6 +1,6 @@
 import effWordList from "../../src/codephrase/wordlists/eff-short-wordlist-1.txt?raw";
 
-export const effWords = effWordList.trimEnd().split("\n");
+export const effWords = effWordList.replace(/\r\n/g, "\n").trimEnd().split("\n");
 
 if (effWords.length !== 1296) {
   throw new Error(`EFF word list has ${effWords.length} entries; want 1296`);

@@ -46,6 +46,8 @@ type server struct {
 	joinLimitWindow               time.Duration
 	admissionLimits               *admissionLimiter
 	fastAdmission                 *RelayCapabilitySet
+	peerRelays                    []string
+	liveHub                       *liveSFUHub
 
 	// stopRoomCleanup chan struct{}
 	// replaced by stop ctx.go
@@ -105,6 +107,7 @@ func newDefaultServer() *server {
 	s.joinLimitWindow = DEFAULT_JOIN_LIMIT_WINDOW
 	s.debugLevel = DEFAULT_LOG_LEVEL
 	s.started = make(chan struct{})
+	s.liveHub = newLiveSFUHub()
 	// s.stopRoomCleanup = make(chan struct{}) replaced by stop
 	s.stop = newStop(context.Background())
 	return s
@@ -329,6 +332,13 @@ func (s *server) serve(listener net.Listener) error {
 				connection.Close()
 				return
 			}
+			if strings.HasPrefix(room, LiveSFURoomPrefix) {
+				if errLive := s.handleLiveSFU(c, handshake); errLive != nil {
+					log.Debugf("relay-%s: live SFU: %v", connection.RemoteAddr().String(), errLive)
+				}
+				connection.Close()
+				return
+			}
 			room, errCommunication = s.clientCommunication(c, handshake)
 			if errCommunication != nil {
 				log.Debugf("relay-%s: %s", connection.RemoteAddr().String(), errCommunication.Error())
@@ -402,6 +412,9 @@ func (s *server) deleteOldRooms() {
 				log.Debugf("stop TCP server on %s", server.Addr())
 				server.Close()
 				time.Sleep(time.Millisecond)
+			}
+			if s.liveHub != nil {
+				s.liveHub.closeAll()
 			}
 			log.Debug("stop room cleanup fired")
 			s.rooms.Lock()

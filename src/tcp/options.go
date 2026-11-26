@@ -16,6 +16,8 @@ type RoomProtocol string
 const (
 	// RoomProtocolSSH is croc's shared SSH terminal rendezvous protocol.
 	RoomProtocolSSH RoomProtocol = "ssh"
+	// RoomProtocolLiveSFU is Crocodile's 1-to-N Zero-Knowledge live video SFU protocol.
+	RoomProtocolLiveSFU RoomProtocol = "live-sfu"
 )
 
 type serverOptsFunc func(s *server) error
@@ -160,6 +162,21 @@ func WithRoomCleanupInterval(interval time.Duration) serverOptsFunc {
 func WithRoomTTL(ttl time.Duration) serverOptsFunc {
 	return func(s *server) error {
 		s.roomTTL = ttl
+		return nil
+	}
+}
+
+// WithPeerRelays configures upstream/peer relay addresses so an edge relay can
+// pull a single cascaded encrypted stream on demand for 1-to-N local subscribers.
+func WithPeerRelays(peers []string) serverOptsFunc {
+	return func(s *server) error {
+		cleaned := make([]string, 0, len(peers))
+		for _, p := range peers {
+			if p != "" && !slices.Contains(cleaned, p) {
+				cleaned = append(cleaned, p)
+			}
+		}
+		s.peerRelays = cleaned
 		return nil
 	}
 }

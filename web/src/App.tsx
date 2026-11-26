@@ -93,13 +93,14 @@ import {
   type GitHubRelease,
 } from "./releases";
 import { blogPosts } from "./blog-posts";
-import { TaskLauncher, taskFromHash, useTaskNavigation } from "./TaskLauncher";
+import { TaskLauncher, TaskNavigation, taskFromHash, useTaskNavigation } from "./TaskLauncher";
 
 type Activity = "idle" | "working" | "done" | "error";
 type Theme = "dark" | "light";
 type CopyState = "idle" | "copied" | "error";
 type SendContent = "files" | "text";
 const SSHPanel = lazy(() => import("./SSHPanel"));
+const LivePanel = lazy(() => import("./LivePanel"));
 
 function sendHashAlgorithm(mode: SendMode): FileHashAlgorithm {
   return mode === "stored" ? "sha256" : "xxhash";
@@ -689,6 +690,7 @@ export function App() {
     restoredStoredUpload || taskFromHash() === "store" ? "stored" : "direct",
   );
   const [sshActive, setSSHActive] = useState(false);
+  const [liveActive, setLiveActive] = useState(false);
   const [sendCode, setSendCode] = useState("");
   const [sendDetailsVisible, setSendDetailsVisible] = useState(false);
   const [sendActivity, setSendActivity] = useState<Activity>(restoredStoredUpload ? "done" : "idle");
@@ -735,7 +737,7 @@ export function App() {
   const receivedTextCopyReset = useRef<number>(undefined);
   const receiveOfferKind = useRef<TransferOffer["kind"]>("files");
 
-  const navigationLocked = sendActivity === "working" || receiveActivity === "working" || sshActive;
+  const navigationLocked = sendActivity === "working" || receiveActivity === "working" || sshActive || liveActive;
   const [task, navigateTask, sshInvitation] = useTaskNavigation({
     initialTask: receiveOnly ? "receive" : restoredStoredUpload ? "store" : "home",
     storeEnabled,
@@ -1296,13 +1298,23 @@ export function App() {
               ? "Receive files, secured end-to-end."
               : task === "ssh"
                 ? "Join a terminal, secured end-to-end."
-                : "croc: end-to-end encrypted transfers."}
+                : task === "live"
+                  ? "1-to-N live video, encrypted end-to-end."
+                  : "croc: end-to-end encrypted transfers."}
           </h1>
         </div>
       </header>
 
       {!receiveOnly && task === "home" && (
         <TaskLauncher storeEnabled={storeEnabled} onSelect={navigateTask} />
+      )}
+
+      {!receiveOnly && task !== "home" && (
+        <TaskNavigation
+          task={task}
+          disabled={navigationLocked}
+          onBack={() => navigateTask("home")}
+        />
       )}
 
       {(sendTask || receiveTask) && (
@@ -1854,6 +1866,25 @@ export function App() {
         </section>
       )}
 
+      {!receiveOnly && task === "live" && (
+        <Suspense
+          fallback={
+            <section className="ssh-workspace" aria-live="polite">
+              <article className="panel ssh-loading">
+                Loading live studio…
+              </article>
+            </section>
+          }
+        >
+          <LivePanel
+            key={sshInvitation}
+            initialCode={sshInvitation}
+            settings={settings}
+            onActiveChange={setLiveActive}
+          />
+        </Suspense>
+      )}
+
       {!receiveOnly && task === "ssh" && (
         <Suspense
           fallback={
@@ -1904,7 +1935,7 @@ export function App() {
               <span>WebSocket gateway</span>
               <input
                 value={settings.gatewayURL}
-                disabled={sendBusy || receiveBusy || sshActive}
+                disabled={sendBusy || receiveBusy || sshActive || liveActive}
                 spellCheck={false}
                 onChange={(event) =>
                   setSettings((current) => ({
@@ -1929,7 +1960,7 @@ export function App() {
                 name="relay-password"
                 autoComplete="off"
                 value={settings.relayPassword}
-                disabled={sendBusy || receiveBusy || sshActive}
+                disabled={sendBusy || receiveBusy || sshActive || liveActive}
                 onChange={(event) =>
                   setSettings((current) => ({
                     ...current,

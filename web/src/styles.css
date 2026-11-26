@@ -4095,3 +4095,220 @@ body:has(.relay-settings-modal[open]) {
     animation: none;
   }
 }
+
+
+/* 1-to-N Encrypted Live Video Studio & Telemetry HUD */
+.live-workspace {
+  width: min(100%, 920px);
+  margin: 0 auto 28px;
+}
+
+.live-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.live-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--foreground);
+}
+
+.live-mode-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  background: var(--background);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.live-mode-tabs button + button {
+  border-left: 1px solid var(--foreground);
+}
+
+.live-mode-tabs button.active {
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.live-mode-tabs button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.live-section,
+.live-join-form,
+.live-broadcast-setup {
+  display: grid;
+  gap: 14px;
+}
+
+.live-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.live-source-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--soft-border);
+  background: var(--background);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.live-source-grid button.active {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.live-source-grid button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.live-stage {
+  border: 1px solid var(--foreground);
+  background: #000;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+}
+
+.live-video-frame {
+  width: 100%;
+  max-height: 480px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  display: block;
+  background: #000;
+  border: 1px solid var(--foreground);
+}
+
+.live-placeholder {
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.live-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.live-telemetry-grid > div {
+  border: 1px solid var(--soft-border);
+  background: var(--background);
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.live-telemetry-grid small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.live-telemetry-grid small svg {
+  width: 12px;
+  height: 12px;
+}
+
+.live-telemetry-grid strong {
+  font-size: 15px;
+}
+
+.live-chaos-box {
+  border: 1px dashed var(--soft-border);
+  padding: 14px;
+  background: var(--panel-tint);
+  display: grid;
+  gap: 12px;
+}
+
+.live-chaos-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.live-chaos-header svg {
+  width: 15px;
+  height: 15px;
+}
+
+.live-chaos-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.live-chaos-controls label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.live-share-box {
+  border: 1px solid var(--foreground);
+  padding: 16px;
+  background: var(--background);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.live-share-box > div:first-child {
+  display: grid;
+  gap: 8px;
+}
+
+.live-code-badge {
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+.live-share-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.live-status svg {
+  width: 15px;
+  height: 15px;
+}
+
+.live-error {
+  margin: 0;
+  border: 1px solid var(--foreground);
+  padding: 10px 12px;
+  font-size: 12px;
+}

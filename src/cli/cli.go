@@ -84,7 +84,13 @@ func newApp() *cli.App {
       croc ssh
 
    Join a shared terminal:
-      CROC_SECRET=six-word-invitation croc ssh`
+      CROC_SECRET=six-word-invitation croc ssh
+
+   Broadcast 1-to-N encrypted live video:
+      croc stream --demo --qr
+
+   Watch a live video broadcast:
+      croc watch secret-code --preview`
 	app.Commands = []*cli.Command{
 		{
 			Name:        "send",
@@ -142,6 +148,8 @@ func newApp() *cli.App {
 			HelpName: "croc ssh",
 			Action:   sshSession,
 		},
+		liveStreamCommand(),
+		liveWatchCommand(),
 		{
 			Name:        "update",
 			Aliases:     []string{"upgrade"},
@@ -175,6 +183,7 @@ func newApp() *cli.App {
 				&cli.IntFlag{Name: "source-join-limit", Value: tcp.DEFAULT_SOURCE_JOIN_LIMIT, Usage: "maximum room joins per source IP in the admission window", EnvVars: []string{"CROC_SOURCE_JOIN_LIMIT"}},
 				&cli.IntFlag{Name: "room-join-limit", Value: tcp.DEFAULT_ROOM_JOIN_LIMIT, Usage: "maximum joins per room in the admission window", EnvVars: []string{"CROC_ROOM_JOIN_LIMIT"}},
 				&cli.DurationFlag{Name: "join-limit-window", Value: tcp.DEFAULT_JOIN_LIMIT_WINDOW, Usage: "sliding window for relay admission limits", EnvVars: []string{"CROC_JOIN_LIMIT_WINDOW"}},
+				&cli.StringFlag{Name: "peers", Value: "", Usage: "comma-separated peer relay addresses for cascaded 1-to-N live SFU federation", EnvVars: []string{"CROC_PEER_RELAYS"}},
 			},
 		},
 		{
@@ -1249,6 +1258,13 @@ func relay(c *cli.Context) (err error) {
 		}
 	}
 
+	var peerRelays []string
+	for peer := range strings.SplitSeq(c.String("peers"), ",") {
+		if trimmed := strings.TrimSpace(peer); trimmed != "" {
+			peerRelays = append(peerRelays, trimmed)
+		}
+	}
+
 	tcpPorts := strings.Join(ports[1:], ",")
 	capabilitySet, capabilityErr := tcp.NewRelayCapabilitySet(min(len(ports)-1, 8))
 	if capabilityErr != nil {
@@ -1271,6 +1287,7 @@ func relay(c *cli.Context) (err error) {
 				tcp.WithHandshakeTimeout(handshakeTimeout),
 				tcp.WithAdmissionLimits(sourceJoinLimit, roomJoinLimit, joinLimitWindow),
 				tcp.WithFastAdmission(capabilitySet),
+				tcp.WithPeerRelays(peerRelays),
 				tcp.WithCtx(c.Context),
 			)
 			if err != nil {
@@ -1291,6 +1308,7 @@ func relay(c *cli.Context) (err error) {
 		tcp.WithHandshakeTimeout(handshakeTimeout),
 		tcp.WithAdmissionLimits(sourceJoinLimit, roomJoinLimit, joinLimitWindow),
 		tcp.WithFastAdmission(capabilitySet),
+		tcp.WithPeerRelays(peerRelays),
 		tcp.WithCtx(c.Context),
 		tcp.WithRoomPairedCallback(roomPaired),
 		tcp.WithRoomProtocolCallback(roomProtocol),
